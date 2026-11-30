@@ -1,0 +1,4 @@
+run,sample,score,status,legacy_note
+test-a,A01,0.801,pass,reviewed
+test-a,A02,0.662,pass,reviewed
+test-a,A03,0.400,pending,new
