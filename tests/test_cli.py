@@ -87,11 +87,15 @@ class CliTests(unittest.TestCase):
         self.assertEqual(body, output.read_text(encoding="utf-8"))
 
     def test_quoted_multiline_cells_and_header_only(self):
-        a = self.put("a.csv", 'id,val\nx,"first, point\nsecond point"\n')
         b = self.put("b.csv", "id,val\n")
-        r = self.run_cli(a, b, "--key", "id")
-        self.assertEqual(r.returncode, 1, r.stderr)
-        self.assertEqual(json.loads(r.stdout)["removed"][0]["row"]["val"], "first, point\nsecond point")
+        for newline in ("\n", "\r\n"):
+            with self.subTest(newline=repr(newline)):
+                a = self.dir / "a.csv"
+                cell = f"first, point{newline}second point"
+                a.write_bytes(f'id,val{newline}x,"{cell}"{newline}'.encode("utf-8"))
+                r = self.run_cli(a, b, "--key", "id")
+                self.assertEqual(r.returncode, 1, r.stderr)
+                self.assertEqual(json.loads(r.stdout)["removed"][0]["row"]["val"], cell)
 
 
 if __name__ == "__main__":
